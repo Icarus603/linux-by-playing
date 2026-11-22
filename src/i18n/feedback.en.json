@@ -175,6 +175,7 @@
  "⑤ 防火牆還擋著 9700。": "⑤ The firewall is still blocking 9700.",
  "⑤ 閘道連不上。": "⑤ The gateway is unreachable.",
  "句子不對。確認 11 個單字都在，而且依檔案編號排序。": "Wrong sentence. Make sure all 11 words are there, in file number order.",
+ "指令跑完了。看到答案後，用 answer <答案> 提交。": "The command ran. Once you see the answer, submit it with answer <answer>.",
  "指令執行完了，但還沒達成任務目標。重讀一次任務，或輸入 /hint；環境弄亂了可用 /restart 重來。": "The command ran, but the task isn't done yet. Re-read the task or type /hint; if the environment got messed up, /restart resets it.",
  "readme.txt 不該有執行權限，只該處理 .sh 檔。用 /restart 重來。": "readme.txt shouldn't be executable; only the .sh files should be. Use /restart to start over.",
  "a.sh 或 b.sh 還不能執行。": "a.sh or b.sh still isn't executable.",
