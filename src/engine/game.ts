@@ -10,12 +10,14 @@ const now = (): number => Date.now()
 // 回傳給 HUD 的訊息會依語言翻譯，所以 HUD 不能再用文字內容判斷「是不是錯誤」。
 // 改在訊息開頭放不可見的標記：ERR = 需要 Pip 說明的錯誤；HINT_OK = 提示已顯示在面板（不必再說一次）。
 export const ERR = '\u200b'
-/** 檢查失敗、關卡又沒提供具體回饋時的通用訊息（也在 feedback.en.json 有翻譯）。 */
-export const ANSWER_FB = '指令跑完了。看到答案後，用 answer <答案> 提交。'
-export const GENERIC_FB = '指令執行完了，但還沒達成任務目標。重讀一次任務，或輸入 /hint；環境弄亂了可用 /restart 重來。'
 export const HINT_OK = '\u200c'
 export const HINT_NO = ''
 export const stripMark = (s: string): string => s.replace(/^[\u200b\u200c]/, '')
+
+/** 只有 check 腳本明確輸出具體錯誤原因時才顯示回饋；沒有輸出時不顯示通用提醒。 */
+export function resolveFeedback(checkOut: string): string {
+  return checkOut.trim().split('\n')[0] ?? ''
+}
 // 容器是用完即丟的：存檔記得「已進入」某關，但新容器裡 setup 建立的檔案已經不在。
 // 用容器內的暫存標記判斷這個容器是否真的進入過該關。
 const MARK = '/tmp/.lbp-entered'
@@ -129,10 +131,7 @@ export function tick(last: string, cwd: string, rc = '0'): string {
     }
     cd = nxt ? `cd:${nxt.cwd}` : ''
   } else {
-    // 關卡沒寫回饋時：指令成功跑完卻沒過關，至少告訴玩家「有收到、但還沒達成」，不要讓人以為壞了
-    // 答案題：還沒打 answer 之前，指令本身跑完是正常的，提示去提交答案即可
-    const needsAnswer = lvl.check.includes('LBP_ANSWER') && !/^\s*answer\b/.test(last)
-    const fb = r.out.trim().split('\n')[0] || (rc === '0' && last.trim() ? (needsAnswer ? ANSWER_FB : GENERIC_FB) : '')
+    const fb = resolveFeedback(r.out)
     s.feedback = fb
     s.fbAt = fb ? now() : s.fbAt
   }
