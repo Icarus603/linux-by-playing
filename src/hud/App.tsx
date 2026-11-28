@@ -5,13 +5,14 @@ import type { Controller } from './controller'
 import { Gradient, GradientBar } from './Gradient'
 import { Prompt } from './Prompt'
 import { SpeechStage, TaskCard } from './stage'
-import { C } from './theme'
+import { ThemeProvider, usePalette } from './theme'
 import { loadCatalog, stageOf } from '../engine/levels'
 import { rankOf } from '../engine/state'
 import type { Entry } from './store'
 import { t, tr } from '../i18n'
 
 function Header({ ctl, width }: { ctl: Controller; width: number }): React.ReactNode {
+  const C = usePalette()
   const cat = loadCatalog()
   const g = ctl.game
   const lvl = g.current ? cat.byId.get(g.current) : undefined
@@ -75,9 +76,8 @@ function CopyOnSelect({ ctl }: { ctl: Controller }): React.ReactNode {
   return null
 }
 
-export function App({ ctl }: { ctl: Controller }): React.ReactNode {
-  useSyncExternalStore(ctl.store.subscribe, ctl.store.getVersion)
-  useSyncExternalStore(ctl.subscribe, ctl.getSnapshot)
+function AppBody({ ctl }: { ctl: Controller }): React.ReactNode {
+  const C = usePalette()
   const { columns, rows } = useTerminalSize()
   const scroll = useRef<ScrollBoxHandle>(null)
 
@@ -122,5 +122,15 @@ export function App({ ctl }: { ctl: Controller }): React.ReactNode {
         </Box>
       </Box>
     </AlternateScreen>
+  )
+}
+
+export function App({ ctl }: { ctl: Controller }): React.ReactNode {
+  useSyncExternalStore(ctl.store.subscribe, ctl.store.getVersion)
+  useSyncExternalStore(ctl.subscribe, ctl.getSnapshot)
+  return (
+    <ThemeProvider setting={ctl.themePreview ?? ctl.themeSetting}>
+      <AppBody ctl={ctl} />
+    </ThemeProvider>
   )
 }

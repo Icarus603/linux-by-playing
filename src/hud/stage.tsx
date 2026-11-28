@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Box, Text, useAnimationFrame, wrapAnsi } from './ink'
 import { PIP_HEIGHT, PIP_WIDTH, Pip } from './Pip'
 import type { Controller } from './controller'
-import { C } from './theme'
+import { usePalette } from './theme'
 import { loadCatalog } from '../engine/levels'
 import { t } from '../i18n'
 
@@ -11,6 +11,7 @@ import { t } from '../i18n'
  * 不會往下堆疊。對話框高度依完整文字預先算好，打字過程版面不會跳動。
  */
 export function SpeechStage({ ctl, columns }: { ctl: Controller; columns: number; rows?: number }): React.ReactNode {
+  const C = usePalette()
   const sp = ctl.speech
   const [n, setN] = useState(0)
   const [, time] = useAnimationFrame(ctl.scrolling ? null : 130)
@@ -99,6 +100,7 @@ export function SpeechStage({ ctl, columns }: { ctl: Controller; columns: number
 
 /** 目前這一關的任務卡（金框）。永遠只顯示現在這一關。 */
 export function TaskCard({ ctl, compact }: { ctl: Controller; compact: boolean }): React.ReactNode {
+  const C = usePalette()
   const lvl = ctl.displayLevel ? loadCatalog().byId.get(ctl.displayLevel) : undefined
   if (!lvl) return null
   const boss = lvl.kind === 'boss'

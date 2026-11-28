@@ -9,6 +9,7 @@ export {
   wrappedRender as render,
   useInput,
   useApp,
+  useStdin,
   useTerminalSize,
   useAnimationFrame,
   stringWidth,

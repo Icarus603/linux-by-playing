@@ -12,7 +12,7 @@ import { isNaturalLanguage } from '../ask/route'
 import { OutBuf } from '../shell/outbuf'
 import { PtyShell, type PromptInfo } from '../shell/ptyshell'
 import type { PipPose } from './Pip'
-import { PRAISE } from './theme'
+import { PRAISE, THEMES, currentThemeSetting, saveThemeSetting, type ThemeSetting } from './theme'
 import { SLASH_NAMES, runSlash } from './slash'
 import { Store, type Entry } from './store'
 import { LANGS, currentLang, setLang, t, tr, trFeedback, type Lang } from '../i18n'
@@ -61,6 +61,11 @@ export class Controller {
   langSel = 0
   langFirst = false
   private pendingBoot: (() => void) | null = null
+  /** 主題設定與選單（預設跟隨終端機配色，可用 /theme 切換） */
+  themeSetting: ThemeSetting = currentThemeSetting()
+  themePreview: ThemeSetting | null = null
+  themePickerOpen = false
+  themeSel = 0
   /** 關卡選單 */
   pickerOpen = false
   /** 短暫的狀態訊息（例如「已複製 N 字」） */
@@ -440,6 +445,41 @@ export class Controller {
       return
     }
     this.speak([{ text: ok, pose: 'happy', tone: 'ok' }])
+    this.changed()
+  }
+
+  // ---- 主題選單 ----
+  openThemePicker(): void {
+    this.themeSel = Math.max(0, THEMES.findIndex((x) => x.code === this.themeSetting))
+    this.themePreview = null
+    this.themePickerOpen = true
+    this.changed()
+  }
+  moveTheme(d: number): void {
+    this.themeSel = (this.themeSel + d + THEMES.length) % THEMES.length
+    this.themePreview = THEMES[this.themeSel]!.code
+    this.changed()
+  }
+  closeTheme(): void {
+    this.themePreview = null
+    this.themePickerOpen = false
+    this.changed()
+  }
+  pickTheme(): void {
+    this.setTheme(THEMES[this.themeSel]!.code)
+  }
+  setTheme(setting: ThemeSetting): void {
+    saveThemeSetting(setting)
+    this.themeSetting = setting
+    this.themePreview = null
+    this.themePickerOpen = false
+    const msg =
+      setting === 'auto'
+        ? t('已切換為自動主題（跟隨終端機配色）。')
+        : setting === 'light'
+          ? t('已切換為淺色主題。')
+          : t('已切換為深色主題。')
+    this.speak([{ text: msg, pose: 'happy', tone: 'ok' }])
     this.changed()
   }
 

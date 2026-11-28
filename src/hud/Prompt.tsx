@@ -5,7 +5,7 @@ import { Rule } from './Gradient'
 import type { Controller } from './controller'
 import { complete } from './complete'
 import { SLASH } from './slash'
-import { C } from './theme'
+import { THEMES, usePalette } from './theme'
 import { loadCatalog, stageOf } from '../engine/levels'
 
 type Props = { ctl: Controller; onScroll: (dy: number) => void; onBottom: () => void }
@@ -14,6 +14,7 @@ const shortCwd = (cwd: string): string => (cwd === '/home/player' ? '~' : cwd.re
 
 /** 底部輸入框：行編輯、歷史、Tab 補全、中斷。游標以字元（code point）為單位，CJK 安全。 */
 export function Prompt({ ctl, onScroll, onBottom }: Props): React.ReactNode {
+  const C = usePalette()
   const [chars, setChars] = useState<string[]>([])
   const [cur, setCur] = useState(0)
   const [cands, setCands] = useState<string[]>([])
@@ -67,6 +68,14 @@ export function Prompt({ ctl, onScroll, onBottom }: Props): React.ReactNode {
       if (key.downArrow || key.wheelDown) return ctl.moveLang(1)
       if (key.return) return ctl.pickLang()
       if (key.escape || (key.ctrl && input === 'c')) return ctl.closeLang()
+      return
+    }
+    // ---- 主題選單 ----
+    if (ctl.themePickerOpen) {
+      if (key.upArrow || key.wheelUp) return ctl.moveTheme(-1)
+      if (key.downArrow || key.wheelDown) return ctl.moveTheme(1)
+      if (key.return) return ctl.pickTheme()
+      if (key.escape || (key.ctrl && input === 'c')) return ctl.closeTheme()
       return
     }
     // ---- 關卡選單 ----
@@ -254,6 +263,18 @@ export function Prompt({ ctl, onScroll, onBottom }: Props): React.ReactNode {
               <Text key={l.code} color={C.roseInk} backgroundColor={C.rose}>{` ❯ ${l.native}${l.native === l.name ? '' : `  (${l.name})`} `}</Text>
             ) : (
               <Text key={l.code} color={C.roseFaint}>{`   ${l.native}${l.native === l.name ? '' : `  (${l.name})`}`}</Text>
+            ),
+          )}
+        </Box>
+      )}
+      {ctl.themePickerOpen && (
+        <Box paddingX={1} flexShrink={0} flexDirection="column">
+          <Text color={C.roseDim}>{t('配色主題 · ↑↓ 選擇 · Enter 確認 · Esc 關閉')}</Text>
+          {THEMES.map((x, i) =>
+            i === ctl.themeSel ? (
+              <Text key={x.code} color={C.roseInk} backgroundColor={C.rose}>{` ❯ ${tr(x.label)} `}</Text>
+            ) : (
+              <Text key={x.code} color={C.roseFaint}>{`   ${tr(x.label)}`}</Text>
             ),
           )}
         </Box>

@@ -4,6 +4,7 @@ import { toggleHard } from '../engine/game'
 import { loadCatalog, loreText, stageOf } from '../engine/levels'
 import { rankOf } from '../engine/state'
 import type { Controller } from './controller'
+import type { ThemeSetting } from './theme'
 import { T, t, tr, type Lang } from '../i18n'
 
 // 以 / 開頭的是「遊戲指令」，由 Pip 回應（打字機效果）。其餘輸入一律交給真實的 bash。
@@ -36,6 +37,7 @@ export const SLASH: SlashDef[] = [
   { name: 'joke', usage: '/joke', desc: T('工程師笑話') },
   { name: 'dance', usage: '/dance', desc: T('看 Pip 跳舞') },
   { name: 'language', usage: '/language [tw|cn|en]', desc: T('切換語言：繁體中文 / 简体中文 / English（也同步 Pip 的回答語言）') },
+  { name: 'theme', usage: '/theme [auto|dark|light]', desc: T('切換配色主題：自動 / 深色 / 淺色（預設跟隨終端機）') },
 ]
 export const SLASH_NAMES = SLASH.map((s) => s.name)
 
@@ -254,6 +256,14 @@ export function runSlash(ctl: Controller, name: string, args: string): boolean {
       if (!a) ctl.openLangPicker()
       else if (map[a]) ctl.setLanguage(map[a]!)
       else ctl.speak([{ text: 'Usage: /language [tw|cn|en]', pose: 'worry', tone: 'plain' }])
+      return true
+    }
+    case 'theme': {
+      const a = args.trim().toLowerCase()
+      const map: Record<string, ThemeSetting> = { auto: 'auto', '自動': 'auto', '自动': 'auto', dark: 'dark', '深色': 'dark', '暗': 'dark', '暗色': 'dark', light: 'light', '淺色': 'light', '浅色': 'light', '亮': 'light', '亮色': 'light' }
+      if (!a) ctl.openThemePicker()
+      else if (map[a]) ctl.setTheme(map[a]!)
+      else ctl.speak([{ text: t('用法：/theme [auto|dark|light]'), pose: 'worry', tone: 'plain' }])
       return true
     }
   }

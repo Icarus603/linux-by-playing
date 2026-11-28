@@ -1,6 +1,6 @@
 import React from 'react'
 import { Ansi, Box, Text, useAnimationFrame } from './ink'
-import { C } from './theme'
+import { usePalette, type Palette } from './theme'
 import type { Entry } from './store'
 import { t } from '../i18n'
 
@@ -24,6 +24,7 @@ export const CmdBlock = React.memo(function CmdBlock({
   done: boolean
   rc: number | null
 }): React.ReactNode {
+  const C = usePalette()
   const hidden = Math.max(0, lines.length - MAX_VISIBLE_LINES)
   const shown = hidden ? lines.slice(-MAX_VISIBLE_LINES) : lines
   return (
@@ -52,6 +53,7 @@ export const CmdBlock = React.memo(function CmdBlock({
 })
 
 export function NoteBlock({ e }: { e: Extract<Entry, { kind: 'note' }> }): React.ReactNode {
+  const C = usePalette()
   const color = e.tone === 'warn' ? C.warn : e.tone === 'err' ? C.err : e.tone === 'ok' ? C.ok : C.dim
   return (
     <Box marginTop={1}>
@@ -61,6 +63,7 @@ export function NoteBlock({ e }: { e: Extract<Entry, { kind: 'note' }> }): React
 }
 
 export function ListBlock({ e }: { e: Extract<Entry, { kind: 'list' }> }): React.ReactNode {
+  const C = usePalette()
   return (
     <Box marginTop={1} flexDirection="column">
       {e.text.split('\n').map((l, i) => (
@@ -73,7 +76,8 @@ export function ListBlock({ e }: { e: Extract<Entry, { kind: 'list' }> }): React
 }
 
 /** Pip 還在回答時，行首的點會閃爍（亮 ↔ 暗），讓人知道它正在工作。 */
-function Dot({ color, blink }: { color: (typeof C)[keyof typeof C]; blink: boolean }): React.ReactNode {
+function Dot({ color, blink }: { color: Palette[keyof Palette]; blink: boolean }): React.ReactNode {
+  const C = usePalette()
   const [, time] = useAnimationFrame(blink ? 450 : null)
   const dim = blink && Math.floor(time / 450) % 2 === 1
   return <Text color={dim ? C.track : color}>{'● '}</Text>
@@ -81,6 +85,7 @@ function Dot({ color, blink }: { color: (typeof C)[keyof typeof C]; blink: boole
 
 /** 自然語言對話：行首一個「●」，和指令前的「$」區分開。使用者是冰藍色，Pip 是天藍色。 */
 export function SayBlock({ e }: { e: Extract<Entry, { kind: 'say' }> }): React.ReactNode {
+  const C = usePalette()
   const dot = e.who === 'you' ? C.ice : e.tone === 'ok' ? C.ok : C.sky
   return (
     <Box marginTop={1}>
